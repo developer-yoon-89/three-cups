@@ -3,7 +3,7 @@
 생수를 또 주문하기 전에, AI가 권한 물을 우리 구 수돗물과 견주고 눈 감고 가려 보는 곳입니다.
 
 - **여는 곳**: https://developer-yoon-89.github.io/three-cups/
-- **시연 영상**: https://www.youtube.com/watch?v=aBlWwhVsAno
+- **시연 영상**: https://www.youtube.com/watch?v=-DSbvVL6DRA
 - **눈 감고 가리기**: https://developer-yoon-89.github.io/three-cups/blind/
 - **숫자의 출처와 한계**: https://developer-yoon-89.github.io/three-cups/how/
 
