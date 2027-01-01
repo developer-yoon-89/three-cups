@@ -77,6 +77,12 @@ class Site(unittest.TestCase):
             self.assertIn(build_site.day(q["week"]), page)
             self.assertLessEqual(max(q["called"].values()), q["asked"])
 
+    def test_page_says_what_the_api_did_not_give(self):
+        saved = {**self.genrank, "waiting": [], "problem": None}
+        self.assertEqual(build_site.state(saved), "")
+        self.assertIn("응답하지 않아 새 주를 확인하지 못했습니다", build_site.state({**saved, "problem": "error"}))
+        self.assertIn("가운데 2개의 답은", build_site.state({**saved, "problem": "quota", "waiting": ["가", "나"]}))
+
     def test_no_key_and_no_unfinished_text(self):
         for path in [*build_site.DIST.rglob("*"), *(ROOT / "data").glob("*"), *(ROOT / "scripts").glob("*.py")]:
             if path.suffix in {".html", ".js", ".json", ".py", ".css"}:
@@ -86,10 +92,12 @@ class Site(unittest.TestCase):
                     self.assertNotRegex(text, r"undefined|None|NaN|\{[a-z_]+\}|TODO", path.name)
 
     def test_page_opens_without_any_answers(self):
-        real, build_site.load = build_site.load, lambda n: {**real(n), **({"questions": [], "waiting": ["물맛 좋은 생수"]} if n == "genrank.json" else {})}
+        real, build_site.load = build_site.load, lambda n: {**real(n), **({"questions": [], "waiting": ["물맛 좋은 생수"], "problem": "quota"} if n == "genrank.json" else {})}
         try:
             build_site.build()
-            self.assertIn("아직 받지 못했습니다", (build_site.DIST / "index.html").read_text(encoding="utf-8"))
+            front = (build_site.DIST / "index.html").read_text(encoding="utf-8")
+            self.assertIn("아직 받지 못했습니다", front)
+            self.assertIn("하루 한도가 차서 생수 질문 1개 가운데 1개", front)
         finally:
             build_site.load = real
             build_site.build()

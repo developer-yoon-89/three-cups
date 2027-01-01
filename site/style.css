@@ -19,6 +19,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
 .home{text-decoration:none;font-size:20px;white-space:nowrap}
 nav{display:flex;gap:18px;font-size:15px}nav a{text-decoration:none;padding:8px 0}nav a:hover{text-decoration:underline}
 section{padding:34px 0 62px}.hero,.one,.blind{padding-top:14px}
+#fresh{max-width:1080px;margin:0 auto;padding:10px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:15px}#fresh:empty{display:none}#fresh .plain{margin:0 0 0 6px;padding:2px 0}
 .what{font-size:17px;margin-bottom:.9em;color:var(--dim)}
 select{appearance:none;background:none;border:0;border-bottom:2px solid var(--chalk);border-radius:0;color:inherit;font-size:inherit;line-height:1.2;letter-spacing:inherit;padding:0 .62em .04em 0;margin:0;cursor:pointer;max-width:100%;background:linear-gradient(45deg,transparent 50%,var(--chalk) 50%) right .2em top 58%/.2em .2em no-repeat,linear-gradient(-45deg,transparent 50%,var(--chalk) 50%) right 0 top 58%/.2em .2em no-repeat;text-overflow:ellipsis}
 @supports(field-sizing:content){select{field-sizing:content}}

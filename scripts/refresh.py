@@ -78,33 +78,42 @@ def read(body, bottles):
             "unlabeled": sorted((n for n, c in calls.items() if c > 1 and n and n not in known), key=lambda n: (-calls[n], n))[:14]}
 
 
+def write(data):
+    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print(data["week"], len(data["questions"]), "개 질문, 못 받은 질문", data["waiting"], data["problem"] or "")
+
+
 def main():
+    """Whatever goes wrong, the last saved week stays and the pages say what is missing and why."""
     bottles = json.loads((ROOT / "data/bottles.json").read_text(encoding="utf-8"))["bottles"]
-    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"questions": []}
-    have = {q["slug"]: q for q in old["questions"]}
+    old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {"week": None, "waiting": [], "questions": []}
+    have, problem, waiting = {q["slug"]: q for q in old["questions"]}, None, []
+    why = lambda err: "quota" if isinstance(err, genrank.QuotaExceeded) else "error"
     try:
         week = genrank.latest_edition()
-    except genrank.QuotaExceeded as err:
-        saved = sorted(p.name for p in genrank.CACHE.glob("20??-??-??"))
-        if not saved:
-            raise SystemExit(f"오늘 한도가 찼고 저장된 주도 없습니다. {err}")
-        week = saved[-1]
-        print("오늘 한도가 차서 저장해 둔 주로 만듭니다:", week)
-    listed = genrank.get(f"/categories/{CATEGORY}/questions", week)["questions"]
-    waiting = []
+    except (RuntimeError, OSError) as err:
+        problem = why(err)
+        week = max([p.name for p in genrank.CACHE.glob("20??-??-??")] + [old["week"] or ""])
+        print("새 주를 확인하지 못해 저장해 둔 주로 만듭니다:", week, str(err)[:120])
+    try:
+        listed = genrank.get(f"/categories/{CATEGORY}/questions", week)["questions"]
+    except (RuntimeError, OSError) as err:
+        if not old["questions"]:
+            raise
+        return write({**old, "problem": why(err)})
     for q in listed:
         try:
             body = genrank.get(f"/questions/{q['slug']}/results", week, week=week)
-        except genrank.QuotaExceeded:
+        except (RuntimeError, OSError) as err:
+            problem = why(err)
             waiting.append(q["text"])
+            if problem == "error" and len(waiting) > 2:  # down, not one bad question
+                break
             continue
         if body and body.get("responses"):
             have[q["slug"]] = read(body, bottles)
-    order = [q["slug"] for q in listed]
-    data = {"category": CATEGORY, "week": week, "waiting": waiting,
-            "questions": [have[s] for s in order if s in have]}
-    OUT.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print(week, len(data["questions"]), "개 질문, 못 받은 질문", waiting)
+    write({"category": CATEGORY, "week": week, "problem": problem, "waiting": waiting,
+           "questions": [have[q["slug"]] for q in listed if q["slug"] in have]})
 
 
 if __name__ == "__main__":

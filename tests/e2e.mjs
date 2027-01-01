@@ -43,6 +43,13 @@ async function rest() {
   const t = await open('', { ...phone, viewport: { width: 320, height: 640 } }); await t.selectOption('#water', 'icis8:0'); await wide(t, '320px');
   const plain = await open('', { ...phone, javaScriptEnabled: false }); assert.match(await plain.textContent('#verdict'), /삼다수는/);
 }
-const jobs = { 첫화면: front, '둘이서 3': () => together(3, 'result-3'), '둘이서 2': () => together(2, 'result-2'), '둘이서 0': () => together(0, 'result-0'), 혼자: solo, 나머지: rest }; let failed = 0;
-for (const pair of [['첫화면', '둘이서 3', '둘이서 2'], ['둘이서 0', '혼자', '나머지']]) await Promise.all(pair.map(async n => { try { await jobs[n](); console.log('통과', n); } catch (e) { failed++; console.log('실패', n, e.message.slice(0, 600)); } }));
+async function trouble() { // the week check: broken, slow, newer
+  const c = await browser.newContext(phone), p = await c.newPage(), line = t => p.waitForFunction(t => document.getElementById('fresh').textContent.includes(t), t, { timeout: 6000 }); let mode = 'broken';
+  await p.route('**/week.json', async r => { if (mode === 'broken') return r.fulfill({ status: 503, body: '' }); if (mode === 'slow') await new Promise(x => setTimeout(x, 3400)); return r.fulfill({ json: { week: mode === 'newer' ? '2099-01-04' : '2026-12-27' } }).catch(() => {}); });
+  await p.goto(base); await line('새 기록을 확인하지 못했습니다. 지금 보이는 것은 20'); await pic(p, 'trouble'); assert.match(await p.textContent('#verdict'), /삼다수/); mode = 'newer'; await p.click('#fresh button'); await line('새로 잰 주의 기록이 올라왔습니다');
+  mode = 'slow'; await p.reload(); await line('시간이 걸립니다'); await p.waitForFunction(() => !document.getElementById('fresh').textContent, null, { timeout: 5000 });
+  mode = 'broken'; await c.setOffline(true); await p.evaluate(() => import('./marks.js').then(m => m.check())); assert.match(await p.textContent('#fresh'), /인터넷이 끊겼습니다\. 눈 감고 가리기는 그대로/);
+}
+const jobs = { '끊김과 지연': trouble,  첫화면: front, '둘이서 3': () => together(3, 'result-3'), '둘이서 2': () => together(2, 'result-2'), '둘이서 0': () => together(0, 'result-0'), 혼자: solo, 나머지: rest }; let failed = 0;
+for (const pair of [['첫화면', '둘이서 3', '둘이서 2'], ['둘이서 0', '혼자', '나머지', '끊김과 지연']]) await Promise.all(pair.map(async n => { try { await jobs[n](); console.log('통과', n); } catch (e) { failed++; console.log('실패', n, e.message.slice(0, 600)); } }));
 await browser.close(); server.close(); assert.deepEqual(wrong, []); process.exit(failed ? 1 : 0);

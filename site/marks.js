@@ -31,5 +31,15 @@ export function fit(select) {
 let sized; addEventListener('resize', () => { clearTimeout(sized); sized = setTimeout(() => { document.querySelectorAll('select').forEach(fit); }, 200); });
 document.fonts?.ready.then(() => document.querySelectorAll('select').forEach(fit));
 
-const age = data ? (Date.now() - Date.parse(data.week)) / 864e5 : 0;
-if (age > 21) $('fresh').textContent = `AI 답은 ${data.week} 주 기록입니다. 그 뒤 기록을 아직 받지 못했습니다. 수돗물과 생수 값에는 영향이 없습니다.`;
+// A page can stay open in a kitchen for days. Ask once whether a newer week is out, and say so when the asking is slow or fails.
+const { week, root } = document.documentElement.dataset, kept = `지금 보이는 것은 ${week} 주 기록입니다.`, line = $('fresh');
+const tell = (text, button, act) => { line.textContent = text; if (button) { const b = document.createElement('button'); b.className = 'plain'; b.textContent = button; b.onclick = act; line.append(' ', b); } };
+export async function check(limit = 8000) {
+  const stop = new AbortController(), slow = setTimeout(() => tell(`새 기록이 있는지 확인하는 데 시간이 걸립니다. ${kept}`), 2500), end = setTimeout(() => stop.abort(), limit);
+  try {
+    const r = await fetch(root + 'week.json', { cache: 'no-store', signal: stop.signal }); if (!r.ok) throw new Error(r.status); const now = (await r.json()).week;
+    if (now > week) tell('새로 잰 주의 기록이 올라왔습니다.', '새로 고침', () => location.reload()); else if (Date.now() - Date.parse(week) > 21 * 864e5) tell(`GenRank.com의 새 기록을 3주 넘게 받지 못했습니다. ${kept} 수돗물과 생수 값은 그대로 맞습니다.`); else tell('');
+  } catch { tell(`${navigator.onLine ? '새 기록을 확인하지 못했습니다.' : '인터넷이 끊겼습니다. 눈 감고 가리기는 그대로 할 수 있습니다.'} ${kept}`, '다시 확인', () => { tell('확인하고 있습니다.'); check(); }); }
+  finally { clearTimeout(slow); clearTimeout(end); }
+}
+if (week) check();

@@ -14,6 +14,7 @@ REPO = "https://github.com/developer-yoon-89/three-cups"
 GENRANK = "https://www.genrank.com/ko-kr"
 MINERALS = [("ca", "칼슘"), ("mg", "마그네슘"), ("k", "칼륨"), ("na", "나트륨")]
 MINERAL_Q = "food-water-best-general-3"
+WEEK = ""  # the newest measured week, set by build()
 esc = html.escape
 
 
@@ -58,6 +59,19 @@ def q_url(slug):
     return f"{GENRANK}/q/{slug}"
 
 
+WHY = {"quota": "GenRank.com API의 하루 한도가 차서", "error": "GenRank.com API가 응답하지 않아"}
+
+
+def state(genrank):
+    """What the last reading could not get, in words for the page. Empty when nothing is missing."""
+    if not genrank.get("problem") or not genrank["week"]:
+        return ""
+    got, missing = len(genrank["questions"]), len(genrank["waiting"])
+    if not missing:
+        return f'{WHY[genrank["problem"]]} 새 주를 확인하지 못했습니다. {day(genrank["week"])} 주 기록을 보여 드립니다.'
+    return f'{WHY[genrank["problem"]]} 생수 질문 {got + missing}개 가운데 {missing}개의 답은 아직 받지 못했습니다. 받은 질문으로만 셌습니다.'
+
+
 def as_ranges(water):
     return {k: water[k] if isinstance(water[k], list) else [water[k]] * 2 for k, _ in MINERALS}
 
@@ -72,7 +86,7 @@ def page(path, title, description, body, card, data=None, up="", kind="page"):
     packed = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     embedded = f'<script type="application/json" id="data">{packed}</script>' if data else ""
     out = f"""<!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="ko" data-week="{WEEK}" data-root="{up or "./"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 <link rel="canonical" href="{url}"><meta property="og:type" content="website"><meta property="og:locale" content="ko_KR"><meta property="og:site_name" content="물 세 잔">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{url}">
@@ -80,9 +94,9 @@ def page(path, title, description, body, card, data=None, up="", kind="page"):
 <meta name="theme-color" content="#2a3032"><link rel="icon" href="{up}img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="{up}fonts/fonts.css"><link rel="stylesheet" href="{up}style.css"></head>
 <body class="{kind}"><a class="skip" href="#main">본문으로</a>
 <header><a class="home" href="{up or './'}">물 세 잔</a><nav><a href="{up}blind/">눈 감고 가리기</a><a href="{up}how/">자료와 계산</a></nav></header>
-<main id="main">{body}</main>
+<p id="fresh" role="status"></p><main id="main">{body}</main>
 <footer><p>출처: <a href="{GENRANK}/categories/products-food-water">GenRank.com</a>(AI 답변), <a href="https://arisu.seoul.go.kr/home/sub?menukey=8302">서울아리수본부</a>(수돗물), 생수 라벨. <a href="{up}how/">어디서 온 숫자인지</a></p>
-<p>GenRank.com은 AI가 무엇을 권했는지 적은 기록이고 품질 순위가 아닙니다. 미네랄이 많고 적음은 물이 좋고 나쁨과 다릅니다. 이곳은 생수 회사, 서울시와 관계가 없습니다.</p><p id="fresh" role="status"></p><p><a href="{REPO}">소스 코드</a></p></footer>
+<p>GenRank.com은 AI가 무엇을 권했는지 적은 기록이고 품질 순위가 아닙니다. 미네랄이 많고 적음은 물이 좋고 나쁨과 다릅니다. 이곳은 생수 회사, 서울시와 관계가 없습니다.</p><p><a href="{REPO}">소스 코드</a></p></footer>
 {embedded}<script type="module" src="{up}{"blind" if kind == "test" else "app"}.js"></script></body></html>"""
     target = DIST / path / "index.html" if path == "" or path.endswith("/") else DIST / path
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -142,11 +156,14 @@ def table(rows, head):
 
 
 def build():
+    global WEEK
     tap, bottles, genrank = load("tap.json"), load("bottles.json")["bottles"], load("genrank.json")
+    WEEK = genrank["week"]
     gus, by_id = tap["gu"], {b["id"]: b for b in bottles}
     asked = {q["slug"]: q for q in genrank["questions"]}
     shutil.rmtree(DIST, ignore_errors=True)
     shutil.copytree(ROOT / "site", DIST)
+    (DIST / "week.json").write_text(json.dumps({"week": genrank["week"]}), encoding="utf-8")
     mineral = asked.get(MINERAL_Q)
     lowest, highest = min(total(g)[0] for g in gus), max(total(g)[0] for g in gus)
     under = [b for b in bottles if bottle_range(b)[1] < lowest]
@@ -169,11 +186,12 @@ def build():
     ahead = sum(bottle_range(b)[1] < total(first)[0] for b in called)
     shelf.insert(ahead, f'<li class="tap" id="tap-row"><a href="gu/gangnam/">{mark(first, "gu:gangnam", "", "small")}<b>강남구 수돗물</b><small>{span(total(first))}mg<br>0번 불림</small></a></li>')
     under_names = ", ".join(b["name"] for b in under)
+    missing = f'<p class="note" id="state">{esc(state(genrank))}</p>' if state(genrank) else ""
     row = f"""<section class="list"><h2>“{esc(mineral["text"])}”에 AI가 부른 물,<br>옅은 자국부터 늘어놓으면</h2>
 <p class="verdict" id="ahead">강남구 수돗물 앞에 {ahead}가지가 놓입니다.</p>
 <p>앞에 놓인 물은 라벨에 적힌 가장 큰 값을 더해도 수돗물보다 적습니다. AI {mineral["ais"]}곳이 4주 동안 부른 이름 가운데 라벨 값을 찾은 {len(called)}가지입니다.</p>
 <ol class="grid shelf">{"".join(shelf)}</ol>
-<p class="verdict">이번 주 생수 질문 {len(genrank["questions"])}개에 나온 답 {answers}건 가운데 수돗물 이야기를 꺼낸 답은 {taps}건입니다.</p>""" if mineral else '<section class="list">'
+<p class="verdict">이번 주 생수 질문 {len(genrank["questions"])}개에 나온 답 {answers}건 가운데 수돗물 이야기를 꺼낸 답은 {taps}건입니다.</p>{missing}""" if mineral else '<section class="list">'
     body = f"""<section class="hero"><p class="what">생수를 또 주문하기 전에, 우리 동네 수돗물과 견주고 눈 감고 가려 봅니다.</p>
 <h1><label><span class="vh">사는 구</span><select id="gu">{opt_gu}<option value="own">서울 밖</option></select></label> 수돗물과 <span class="nb"><label><span class="vh">시키려던 생수</span><select id="water">{opt_water}</select></label>,</span> <span class="nb">1리터가 마르면</span></h1>
 <div class="split"><div><div class="pair"><figure><button class="wet" aria-label="수돗물 다시 붓기">{mark(first, "gu:gangnam", "강남구 수돗물이 마른 자국")}</button><figcaption><span id="tap-name">강남구 수돗물</span><b id="tap-mg">{span(total(first))}<small>mg</small></b></figcaption></figure>
@@ -186,7 +204,7 @@ def build():
 <p class="after">컵 세 개와 3분이면 됩니다. 앱을 깔거나 가입하지 않습니다.</p></div></div></section>
 
 {row}
-{f'<p class="note">라벨 값을 찾지 못해 뺀 이름: {esc(", ".join(mineral["unlabeled"]))}</p>' if mineral else ""}</section>
+{"" if mineral else missing}{f'<p class="note">라벨 값을 찾지 못해 뺀 이름: {esc(", ".join(mineral["unlabeled"]))}</p>' if mineral else ""}</section>
 
 <section class="same"><h2>이름은 같아도<br>물은 다릅니다</h2><p>석수는 두 곳에서 퍼 올립니다. 세종 물에 든 미네랄은 청주 물의 두 배쯤입니다. 어느 쪽이 올지는 병 옆면의 ‘수원지’를 봐야 압니다.</p>
 <div class="pair">{figures(seok, "석수, ")}</div>
@@ -197,7 +215,7 @@ def build():
 <p>서울 밖이라면 맨 위에서 ‘서울 밖’을 고르고 값을 적으면 됩니다. 값을 몰라도 <a href="blind/">눈 감고 가리기</a>는 똑같이 할 수 있습니다.</p>
 <h2>생수마다</h2><ul class="links">{"".join(f'<li><a href="water/{b["id"]}/">{b["name"]}</a></li>' for b in bottles)}</ul>
 <h2>질문마다</h2><ul class="links ask">{"".join(f'<li><a href="ask/{q["slug"]}/">{esc(q["text"])}</a></li>' for q in genrank["questions"])}</ul></section>"""
-    urls.append(page("", "물 세 잔: 생수 주문하기 전에, 눈 감고 한 번", f"우리 구 수돗물과 생수를 1리터씩 말리면 무엇이 더 남을까요. {under_names}는 서울 어느 구 수돗물보다 미네랄이 적습니다. 맛은 폰이 심판을 봅니다.", body, "home", shared, "", "front"))
+    urls.append(page("", "물 세 잔: 생수 주문하기 전에, 눈 감고 한 번", (f"AI에 미네랄 풍부한 생수를 {mineral['asked']}번 묻자 삼다수가 {mineral['called'].get('samdasoo', 0)}번 나왔습니다. " if mineral else "") + f"{under_names}는 서울 어느 구 수돗물보다 미네랄이 적습니다. 맛은 폰이 심판을 보는 세 잔으로 가립니다.", body, "home", shared, "", "front"))
 
     # 구
     for g in gus:
@@ -252,7 +270,7 @@ def build():
 
     # 자료와 계산
     t = tap["tariff"]
-    wait = f'<p>{day(genrank["week"])} 주 답을 아직 받지 못한 질문: {esc(", ".join(genrank["waiting"]))}. 다음에 새로 읽을 때 채웁니다.</p>' if genrank["waiting"] else ""
+    wait = f'<p>{esc(state(genrank))} 기다리는 질문: {esc(", ".join(genrank["waiting"]))}. 날마다 다시 확인해 채웁니다.</p>' if genrank["waiting"] else ""
     body = f"""<section class="one"><h1>어디서 온 숫자인지</h1>
 <h2>AI가 부른 이름</h2><p>GenRank.com이 매주 AI 6곳에 같은 질문을 하고 답을 남긴 기록을 API로 읽습니다. {day(genrank["week"])} 주까지 4주 치이고, “몇 번 불렀다”는 6곳에 네 번씩 물은 24번 가운데 그 이름이 나온 횟수입니다. 무라벨 제품을 따로 센 이름은 더하지 않고 큰 쪽을 적었습니다. 물이 좋다고 부른 답도, 순하다고 부른 답도 모두 셉니다. 그래서 문장을 함께 옮겨 두었습니다.</p>{wait}
 <ul>{"".join(f'<li><a href="{q_url(q["slug"])}">{esc(q["text"])}</a></li>' for q in genrank["questions"])}</ul>
