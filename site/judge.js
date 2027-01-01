@@ -25,6 +25,16 @@ export function year(perWeek, price, tariff) {
   const bottles = Math.round(perWeek * 52), litres = bottles * 2; return { bottles, paid: Math.round(bottles * price), tap: Math.round(litres / 1000 * tariff) };
 }
 
+const at = day => { const [y, m, d] = day.split('-').map(Number); return new Date(y, m - 1, d); };
+const iso = d => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+export const today = () => iso(new Date());
+export const later = (day, n) => { const d = at(day); d.setDate(d.getDate() + n); return iso(d); };
+export const korean = (day, years = true) => { const [y, m, d] = day.split('-').map(Number); return `${years ? y + '년 ' : ''}${m}월 ${d}일`; };
+/** What an order put off since plan.from has saved: whole bottles that would be empty by now. */
+export function rested(plan, now) { const days = Math.max(0, Math.round((at(now) - at(plan.from)) / 864e5)), bottles = Math.floor(days * (plan.per || 0) / 7); return { days, bottles, won: bottles * (plan.price || 0) }; }
+/** The day the last bottle is empty. */
+export const runsOut = (left, perWeek, now) => later(now, Math.floor(left / perWeek * 7));
+
 const closed = word => { const c = word.codePointAt(word.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 > 0 : /[013678]$/.test(word); };
 export const josa = (word, pair) => word + pair.split('/')[closed(word) ? 0 : 1];
 export const span = ([lo, hi]) => lo === hi ? lo.toFixed(1) : `${lo.toFixed(1)}~${hi.toFixed(1)}`;

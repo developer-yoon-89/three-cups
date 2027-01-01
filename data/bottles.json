@@ -34,9 +34,17 @@
      ]
     }
    ],
-   "label": "https://ko.wikipedia.org/wiki/제주_삼다수",
-   "label_name": "위키백과 「제주 삼다수」에 옮겨진 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "위키백과",
+     "url": "https://ko.wikipedia.org/wiki/제주_삼다수"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%A0%9C%EC%A3%BC%20%EC%82%BC%EB%8B%A4%EC%88%98%202L%206%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "baeksansoo",
@@ -69,9 +77,17 @@
      ]
     }
    ],
-   "label": "https://brand.nongshim.com/baeksansoo/main/index",
-   "label_name": "농심 백산수 누리집",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "농심 백산수 누리집",
+     "url": "https://brand.nongshim.com/baeksansoo/main/index"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EB%B0%B1%EC%82%B0%EC%88%98%202L%206%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "pyeongchangsu",
@@ -88,7 +104,7 @@
      "place": "강원 평창군 봉평면",
      "ca": [
       13.2,
-      16.1
+      20.0
      ],
      "mg": [
       2.3,
@@ -96,17 +112,25 @@
      ],
      "k": [
       0.6,
-      0.7
+      0.8
      ],
      "na": [
       5.5,
-      6.6
+      7.6
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/1748",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/1748"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EA%B0%95%EC%9B%90%20%ED%8F%89%EC%B0%BD%EC%88%98%202L%206%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "icis8",
@@ -160,26 +184,53 @@
     {
      "place": "충북 청주시 미원면",
      "ca": [
-      14.6,
+      11.2,
       22.0
      ],
      "mg": [
-      6.1,
+      3.7,
       7.1
      ],
      "k": [
-      0.8,
+      0.4,
       1.1
      ],
      "na": [
-      1.9,
+      1.3,
       2.4
+     ]
+    },
+    {
+     "place": "경남 산청군 시천면",
+     "ca": [
+      9.0,
+      11.2
+     ],
+     "mg": [
+      1.0,
+      1.5
+     ],
+     "k": [
+      0.9,
+      1.1
+     ],
+     "na": [
+      3.5,
+      4.8
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/648",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/648"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%95%84%EC%9D%B4%EC%8B%9C%EC%8A%A4%208.0%201L%2012%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "evian",
@@ -214,9 +265,13 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/2348",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/2348"
+    }
+   ]
   },
   {
    "id": "fiji",
@@ -253,9 +308,13 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/2948",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/2948"
+    }
+   ]
   },
   {
    "id": "volvic",
@@ -287,9 +346,13 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/4548",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/4548"
+    }
+   ]
   },
   {
    "id": "sparkle",
@@ -350,22 +413,106 @@
       28.7
      ],
      "mg": [
-      0,
+      0.0,
       4.4
      ],
      "k": [
-      0,
+      0.0,
       2.5
      ],
      "na": [
       22.9,
       38.5
      ]
+    },
+    {
+     "place": "포천에스엠",
+     "ca": [
+      10.3,
+      34.0
+     ],
+     "mg": [
+      1.9,
+      5.9
+     ],
+     "k": [
+      0.4,
+      0.8
+     ],
+     "na": [
+      4.3,
+      12.0
+     ]
+    },
+    {
+     "place": "포천샘물",
+     "ca": [
+      10.3,
+      15.6
+     ],
+     "mg": [
+      1.4,
+      2.5
+     ],
+     "k": [
+      0.5,
+      0.6
+     ],
+     "na": [
+      9.6,
+      11.7
+     ]
+    },
+    {
+     "place": "포천음료",
+     "ca": [
+      26.6,
+      37.9
+     ],
+     "mg": [
+      3.3,
+      3.6
+     ],
+     "k": [
+      0.9,
+      2.0
+     ],
+     "na": [
+      8.4,
+      11.5
+     ]
+    },
+    {
+     "place": "삼정샘물",
+     "ca": [
+      2.3,
+      7.6
+     ],
+     "mg": [
+      1.1,
+      2.8
+     ],
+     "k": [
+      0.2,
+      0.6
+     ],
+     "na": [
+      9.6,
+      16.4
+     ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/248",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/248"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%83%9D%EC%88%98%202L%2012%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "seoksu",
@@ -417,9 +564,17 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/748",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/748"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%84%9D%EC%88%98%202L%2012%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "pulmuone",
@@ -437,26 +592,34 @@
     {
      "place": "경기 포천시 이동면",
      "ca": [
-      12.3,
+      9.7,
       18.4
      ],
      "mg": [
-      1.7,
+      1.3,
       2.6
      ],
      "k": [
-      0.4,
+      0.3,
       0.7
      ],
      "na": [
-      6.2,
+      5.2,
       9.3
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/1048",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/1048"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%ED%93%A8%EC%96%B4%20%EC%83%9D%EC%88%98%202L%2012%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "pulmuone-deep",
@@ -488,9 +651,13 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/1248",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/1248"
+    }
+   ]
   },
   {
    "id": "dongwon",
@@ -511,16 +678,16 @@
       26.0
      ],
      "mg": [
-      8.4,
+      3.4,
       11.4
      ],
      "k": [
-      0.2,
-      0.5
+      0.0,
+      0.6
      ],
      "na": [
       2.9,
-      3.3
+      20.0
      ]
     },
     {
@@ -530,7 +697,7 @@
       54.9
      ],
      "mg": [
-      4.0,
+      3.9,
       13.0
      ],
      "k": [
@@ -539,7 +706,7 @@
      ],
      "na": [
       1.3,
-      8.4
+      23.3
      ]
     },
     {
@@ -549,11 +716,11 @@
       28.9
      ],
      "mg": [
-      1.9,
+      1.0,
       3.1
      ],
      "k": [
-      0.7,
+      0.6,
       1.0
      ],
      "na": [
@@ -562,9 +729,17 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/448",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/448"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EB%8F%99%EC%9B%90%EC%83%98%EB%AC%BC%202L%2012%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "kirkland",
@@ -598,9 +773,17 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/2148",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/2148"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%8B%9C%EA%B7%B8%EB%8B%88%EC%B6%B0%20%EB%A8%B9%EB%8A%94%EC%83%98%EB%AC%BC%20%EB%AC%B4%EB%9D%BC%EB%B2%A8%20500ml%2040%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "jirisansu",
@@ -632,9 +815,17 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/1548",
-   "label_name": "물디비(MoolDB)가 정리한 라벨",
-   "by": "수원지"
+   "by": "수원지",
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/1548"
+    },
+    {
+     "name": "노써치",
+     "url": "https://nosearch.com/product/living_etc/bottled_water/detail/%EC%A7%80%EB%A6%AC%EC%82%B0%20%EB%AC%BC%ED%95%98%EB%82%98%20ECO%202L%206%EA%B0%9C"
+    }
+   ]
   },
   {
    "id": "deeps",
@@ -706,8 +897,13 @@
      ]
     }
    ],
-   "label": "https://www.mooldb.com/mool/3848",
-   "label_name": "물디비(MoolDB)가 정리한 라벨"
+   "from": [
+    {
+     "name": "물디비",
+     "url": "https://www.mooldb.com/mool/3848"
+    }
+   ]
   }
- ]
+ ],
+ "rule": "같은 수원지의 값이 두 출처에서 다르면 더 넓은 범위로 적는다"
 }

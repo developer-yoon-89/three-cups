@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SETS, deal, hits, josa, liked, luck, odd, span, versus, year } from '../site/judge.js';
+import { SETS, deal, hits, josa, korean, later, liked, luck, odd, rested, runsOut, span, versus, year } from '../site/judge.js';
 
 test('여섯 가지 배치 모두 한 잔만 다르고, 다른 잔은 세 자리에 고르게 온다', () => {
   assert.equal(new Set(SETS).size, 6); const seats = [0, 0, 0];
@@ -24,4 +24,11 @@ test('견주기와 계산', () => {
   assert.equal(versus(32, [9.7, 18.1]), 'less'); assert.equal(versus(32, [79.7, 130.3]), 'more'); assert.equal(versus(32, [32, 40]), 'even'); assert.equal(versus(32, [20, 32]), 'even');
   assert.deepEqual(year(6, 1000, 1310), { bottles: 312, paid: 312000, tap: 817 });
   assert.equal(josa('삼다수', '은/는'), '삼다수는'); assert.equal(josa('강남구 수돗물', '과/와'), '강남구 수돗물과'); assert.equal(josa('아이시스 8.0', '을/를'), '아이시스 8.0을'); assert.equal(span([38, 38]), '38.0');
+});
+test('주문을 쉰 날과 생수가 떨어지는 날', () => {
+  const plan = { from: '2026-12-29', per: 6, price: 1000 };
+  assert.deepEqual(rested(plan, '2026-12-29'), { days: 0, bottles: 0, won: 0 }); assert.deepEqual(rested(plan, '2027-01-05'), { days: 7, bottles: 6, won: 6000 });
+  assert.deepEqual(rested(plan, '2026-12-31'), { days: 2, bottles: 1, won: 1000 }, '다 마시지 않은 병은 세지 않는다'); assert.deepEqual(rested({ from: '2026-12-29' }, '2027-01-20'), { days: 22, bottles: 0, won: 0 }, '병 수를 적지 않아도 날은 센다');
+  assert.equal(rested(plan, '2026-12-01').days, 0, '시계를 되돌려도 음수가 되지 않는다');
+  assert.equal(runsOut(12, 6, '2026-12-25'), '2027-01-08'); assert.equal(later('2028-02-28', 2), '2028-03-01'); assert.equal(korean('2027-01-08'), '2027년 1월 8일'); assert.equal(korean('2027-01-08', false), '1월 8일');
 });

@@ -45,6 +45,23 @@ def quote(text, words, limit=170):
     return None
 
 
+def hardness(text):
+    """[least, most] of a hardness the answer put in figures ('경도가 47~52 수준'), or None."""
+    found = re.search(r"경도[가는은도]?\s*\(?(?:약\s*)?(\d{1,3}(?:\.\d+)?)(?:\s*[~∼–-]\s*(\d{1,3}(?:\.\d+)?))?", text or "")
+    return [float(found[1]), float(found[2] or found[1])] if found else None
+
+
+def figures(question):
+    """Answers that gave a hardness. These are kept week after week, so the log grows."""
+    return [{"bottle": bottle, "hard": hardness(text), "text": text, "ai": a["ai"], "date": a["date"], "slug": question["slug"], "asked": question["text"]}
+            for a in question["answers"] for bottle, text in a["bottles"].items() if hardness(text)]
+
+
+def keep(old, new):
+    seen = {(c["bottle"], c["ai"], c["date"], c["slug"]): c for c in old + new}
+    return sorted(seen.values(), key=lambda c: (c["date"], c["bottle"]), reverse=True)
+
+
 def read(body, bottles):
     """One question's week, cut down to who named which water and in what words."""
     names = {m["model_id"]: m["name"] for m in body["models"]}
@@ -112,8 +129,9 @@ def main():
             continue
         if body and body.get("responses"):
             have[q["slug"]] = read(body, bottles)
-    write({"category": CATEGORY, "week": week, "problem": problem, "waiting": waiting,
-           "questions": [have[q["slug"]] for q in listed if q["slug"] in have]})
+    questions = [have[q["slug"]] for q in listed if q["slug"] in have]
+    write({"category": CATEGORY, "week": week, "problem": problem, "waiting": waiting, "questions": questions,
+           "claims": keep(old.get("claims", []), [c for q in questions for c in figures(q)])})
 
 
 if __name__ == "__main__":

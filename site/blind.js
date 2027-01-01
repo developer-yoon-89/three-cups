@@ -1,9 +1,9 @@
 // The phone is the judge: it alone knows which cup is different until the third answer.
 import { $, data, fit, keep, marks } from './marks.js';
-import { ROUNDS, deal, hits, josa, liked, luck, odd, year } from './judge.js';
+import { ROUNDS, deal, hits, josa, korean, later, liked, luck, odd, runsOut, today, year } from './judge.js';
 
 const PLACE = ['왼쪽', '가운데', '오른쪽'], NUMBER = ['한', '두', '세'], RIGHT = ['한 번도 못 맞혔습니다', '세 번 중 한 번', '세 번 중 두 번', '세 번 다 맞혔습니다'];
-const gu = $('gu'), water = $('water'), url = new URLSearchParams(location.search);
+const gu = $('gu'), water = $('water'), who = $('who'), url = new URLSearchParams(location.search);
 const names = () => ({ A: gu.value ? `${gu.selectedOptions[0].text} 수돗물` : '우리 집 수돗물', B: water.value ? water.selectedOptions[0].text : '생수' });
 const safe = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt()};`), won = n => n.toLocaleString('ko-KR') + '원';
 let stage, rounds, at, alone, awake;
@@ -21,7 +21,7 @@ const cups = (set, pick) => `<ol class="cups">${[...set].map((w, i) => `<li clas
 const quit = '<button class="plain quit" id="quit">그만두기</button>';
 
 function begin(solo) {
-  alone = solo; rounds = deal().map(set => ({ set, pick: null })); at = 0; keep.set('last', { gu: gu.value, water: water.value });
+  alone = solo; rounds = deal().map(set => ({ set, pick: null })); at = 0; keep.set('last', { gu: gu.value, water: water.value, who: who.value.trim() });
   const mine = stage = document.createElement('dialog'); stage.setAttribute('aria-label', '세 잔 가리기'); document.body.append(stage); stage.showModal(); stage.addEventListener('close', () => { if (stage === mine) leave(); });
   stage.addEventListener('cancel', e => { if (stage.classList.contains('drink')) e.preventDefault(); });
   navigator.wakeLock?.request('screen').then(lock => { if (stage === mine) awake = lock; else lock.release(); }, () => {}); pour();
@@ -31,7 +31,7 @@ function leave() { if (voice) speechSynthesis.cancel(); awake?.release(); awake 
 function pour() {
   const again = at ? '<p>컵을 비우고 다시 따릅니다.</p>' : '';
   screen('pour', `<p class="turn">${at + 1}번째 판, 모두 세 판</p><h2 tabindex="-1">${alone ? '번호대로 따르세요' : '따르는 사람만 보세요'}</h2>${again}${cups(rounds[at].set)}
-    <p>세 잔에 똑같이, 두 모금씩만.${alone ? ' 컵 바닥에는 1, 2, 3을 적어 붙여 둡니다.' : ''}</p><button class="go" id="next">${alone ? '따랐습니다' : '따랐습니다. 폰을 넘깁니다'}</button>${quit}`,
+    <p>세 잔에 똑같이, 두 모금씩만. ${alone ? '컵 바닥에는 1, 2, 3을 적어 붙여 둡니다.' : '다 따랐으면 폰을 건네고 말없이 돌아앉습니다. 표정으로도 답이 샙니다.'}</p><button class="go" id="next">${alone ? '따랐습니다' : '따랐습니다. 폰을 넘깁니다'}</button>${quit}`,
   { next: alone ? shuffle : drink, quit: leave });
 }
 
@@ -69,41 +69,54 @@ function verdict(right, like, n) {
 }
 
 function result(t) {
-  const right = hits(rounds), n = names(), like = liked(rounds, t), [head, text] = verdict(right, like, n), keepBuying = like === 'B';
-  const log = keep.get('log') || []; log.unshift({ day: new Date().toLocaleDateString('ko-KR'), a: n.A, b: n.B, right, like }); keep.set('log', log.slice(0, 20));
-  const link = `${data.site}blind/?${new URLSearchParams({ ...(gu.value && { gu: gu.value }), ...(water.value && { water: water.value }), hits: right })}`, saved = keep.get('cost') || {};
-  screen('result', `<h2 tabindex="-1">${head}</h2><p class="lead">${safe(text)}</p>
+  const right = hits(rounds), n = names(), like = liked(rounds, t), [head, text] = verdict(right, like, n), keepBuying = like === 'B', me = who.value.trim();
+  const log = keep.get('log') || []; log.unshift({ day: today(), who: me, a: n.A, b: n.B, right, like }); keep.set('log', log.slice(0, 20));
+  const pick = { ...(gu.value && { gu: gu.value }), ...(water.value && { water: water.value }) }, link = `${data.site}blind/?${new URLSearchParams({ ...pick, hits: right })}`, saved = keep.get('cost') || {};
+  const field = (id, max, value, label) => `<input id="${id}" type="number" min="0" max="${max}" inputmode="numeric" value="${+value || ''}" aria-label="${label}">`;
+  screen('result', `<h2 tabindex="-1">${me ? safe(me) + ', ' : ''}${head}</h2><p class="lead">${safe(text)}</p>
     <ol class="rounds">${rounds.map((r, i) => `<li><b>${i + 1}</b>${cups(r.set, r.pick)}<i>${r.pick === odd(r.set) ? '맞힘' : '틀림'}</i></li>`).join('')}</ol>
-    <h3>${keepBuying ? '이 물에 한 해 쓰는 돈' : '한 해로 치면'}</h3><p class="cost">2리터짜리를 한 주에 <input id="per" type="number" min="0" max="200" inputmode="numeric" value="${+saved.per || ''}" aria-label="한 주에 마시는 병 수">병, 한 병에 <input id="price" type="number" min="0" max="20000" step="10" inputmode="numeric" value="${+saved.price || ''}" aria-label="한 병 값">원</p><p id="sum" role="status"></p>
-    <h3>${keepBuying ? '다음 병이 오면' : '이번 주에는'}</h3><ul class="todo">${keepBuying
-    ? `<li>병 옆면의 수원지를 보세요. 이름이 같아도 물이 다를 수 있습니다.${water.value ? ` <a href="../water/${water.value}/">${n.B} 수원지 보기</a>` : ''}</li><li>수돗물 냄새로 알아챘다면, 받아서 냉장고에 하룻밤 둔 물로 다시 해 보세요.</li>`
-    : '<li>주문을 한 주만 미루고 수돗물을 받아 차게 마셔 봅니다. 한 주 뒤에 다시 가려 보세요. <button class="plain" id="ics">달력에 넣기</button></li><li>집 배관이 걱정되면 서울시가 무료로 검사해 줍니다. <a href="https://arisu.seoul.go.kr/home/sub?menukey=7402">아리수품질확인제 신청</a></li>'}</ul>
-    <button class="go" id="share">다른 사람에게 시켜 보기</button><button class="plain" id="again">다시 하기</button><button class="plain" id="quit">닫기</button><p id="told" role="status"></p>`,
-  { again: () => { leave(); begin(alone); }, quit: leave, ics: calendar, share: () => share(link, right, n) });
-  const per = stage.querySelector('#per'), price = stage.querySelector('#price'), count = () => {
-    keep.set('cost', { per: per.value, price: price.value }); const y = year(Math.max(0, +per.value), Math.max(0, +price.value), data.tariff);
-    stage.querySelector('#sum').textContent = y.bottles && y.paid ? `1년에 ${y.bottles}병, ${won(y.paid)}입니다. 같은 양을 서울 수돗물로 받으면 ${won(y.tap)}입니다.` : '병 수와 값을 적으면 계산합니다. 어디에도 보내지 않습니다.';
-  }; per.oninput = price.oninput = count; count();
+    <h3>${keepBuying ? '다음 주문은' : '이번 주 주문은'}</h3><p class="cost">2리터짜리를 한 주에 ${field('per', 200, saved.per, '한 주에 마시는 병 수')}병, 한 병에 ${field('price', 20000, saved.price, '한 병 값')}원${keepBuying ? `, 지금 ${field('left', 500, '', '남은 병 수')}병 남음` : ''}</p><p id="sum" role="status"></p>
+    ${keepBuying ? '<button class="go" id="plan">떨어지는 날 적어 두기</button>' : '<p>한 주만 미루고 수돗물을 받아 차게 마셔 봅니다. 그동안 안 산 병과 돈은 첫 화면에서 세어 드립니다.</p><button class="go" id="plan">이번 주 주문 쉬기</button>'}<p id="told" role="status"></p><div id="next" hidden><button class="plain" id="ics">달력에도 넣기</button><a href="../">첫 화면에서 보기</a></div>
+    <ul class="todo">${keepBuying
+    ? `<li>이름이 같아도 수원지가 다르면 다른 물입니다.${water.value ? ` <a href="../water/${water.value}/">${n.B}의 수원지와 판매자에게 물어볼 말</a>` : ''}</li><li>수돗물 냄새로 알아챘다면, 받아서 냉장고에 하룻밤 둔 물로 다시 해 보세요.</li>`
+    : '<li>집 배관이 걱정되면 서울시가 무료로 검사해 줍니다. <a href="https://arisu.seoul.go.kr/home/sub?menukey=7402">아리수품질확인제 신청</a></li>'}</ul>
+    <button class="go" id="share">다른 사람에게 시켜 보기</button><p id="sent" role="status"></p><button class="plain" id="again">다시 하기</button><button class="plain" id="quit">닫기</button>`,
+  { again: () => { leave(); begin(alone); }, quit: leave, plan: () => plan(keepBuying, n.B, pick), share: () => share(link, right, n) });
+  const count = () => {
+    const per = amount('per'), price = amount('price'), y = year(per, price, data.tariff); keep.set('cost', { per, price });
+    stage.querySelector('#sum').textContent = y.bottles && y.paid ? `1년이면 ${y.bottles}병, ${won(y.paid)}입니다. 같은 양을 서울 수돗물로 받으면 ${won(y.tap)}입니다.` : '병 수와 값을 적으면 한 해 값을 계산합니다. 어디에도 보내지 않습니다.';
+  }; for (const id of ['per', 'price']) stage.querySelector('#' + id).oninput = count; count();
+}
+const amount = id => Math.max(0, +stage.querySelector('#' + id)?.value || 0);
+
+/** One tap turns the result into something the first screen counts from tomorrow on. */
+function plan(keepBuying, name, pick) {
+  const per = amount('per'), price = amount('price'), left = amount('left'), now = today(), told = stage.querySelector('#told');
+  if (keepBuying && !(per && left)) { told.textContent = '한 주에 마시는 병 수와 지금 남은 병 수를 적어 주세요.'; stage.querySelector(per ? '#left' : '#per').focus(); return; }
+  const on = keepBuying ? runsOut(left, per, now) : later(now, 7), b = water.value ? name : '생수';
+  keep.set('plan', keepBuying ? { kind: 'next', on, name: b, pick } : { kind: 'rest', from: now, per, price, name: b, pick });
+  told.textContent = keepBuying ? `${josa(b, '은/는')} ${korean(on, false)}쯤 떨어집니다. 그날 첫 화면에서 알려 드립니다.` : `오늘부터 쉽니다. ${korean(on, false)}에 다시 가려 보세요.`;
+  stage.querySelector('#next').hidden = false; stage.querySelector('#ics').onclick = () => calendar(on, keepBuying ? '생수 시키기 전에, 물 세 잔' : '물 세 잔, 다시 가려 보기', pick);
 }
 
 async function share(link, right, n) {
-  const text = `눈 감고 ${josa(n.A, '과/와')} ${josa(n.B, '을/를')} 가려 봤습니다. ${RIGHT[right]}.`, told = stage.querySelector('#told');
+  const text = `눈 감고 ${josa(n.A, '과/와')} ${josa(n.B, '을/를')} 가려 봤습니다. ${RIGHT[right]}.`, told = stage.querySelector('#sent');
   try { if (navigator.share) { await navigator.share({ title: '물 세 잔', text, url: link }); return; } await navigator.clipboard.writeText(`${text} ${link}`); told.textContent = '글과 주소를 복사했습니다.'; }
   catch (e) { if (e.name !== 'AbortError') told.innerHTML = `복사하지 못했습니다. 이 주소를 보내세요: <a href="${safe(link)}">${safe(link)}</a>`; }
 }
 
-function calendar() {
-  const d = new Date(Date.now() + 7 * 864e5), p = x => String(x).padStart(2, '0'), date = `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`, now = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
-  const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//three-cups//KO', 'BEGIN:VEVENT', `UID:${Date.now()}@three-cups`, `DTSTAMP:${now}`, `DTSTART:${date}T200000`, `DTEND:${date}T201000`, 'SUMMARY:물 세 잔, 다시 가려 보기', `URL:${data.site}blind/`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' })); a.download = 'three-cups.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); stage.querySelector('#told').textContent = '일주일 뒤 저녁 8시 일정을 받았습니다. 파일을 열면 달력에 들어갑니다.';
+function calendar(on, title, pick) {
+  const date = on.replaceAll('-', ''), now = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+  const file = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//three-cups//KO', 'BEGIN:VEVENT', `UID:${Date.now()}@three-cups`, `DTSTAMP:${now}`, `DTSTART:${date}T200000`, `DTEND:${date}T201000`, `SUMMARY:${title}`, `URL:${data.site}blind/?${new URLSearchParams(pick)}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([file], { type: 'text/calendar' })); a.download = 'three-cups.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); stage.querySelector('#told').textContent = `${korean(on, false)} 저녁 8시 일정을 받았습니다. 파일을 열면 달력에 들어갑니다.`;
 }
 
 function records() {
-  const log = keep.get('log') || []; $('records').innerHTML = log.length ? `<h2>이 폰에 남은 기록</h2><ul class="log">${log.map(r => `<li><span>${safe(r.day)}</span> ${safe(r.a)}, ${safe(r.b)} <b>${RIGHT[r.right]}</b></li>`).join('')}</ul><button class="plain" id="wipe">기록 지우기</button>` : '';
+  const log = keep.get('log') || []; $('records').innerHTML = log.length ? `<h2>이 폰에 남은 기록</h2><ul class="log">${log.map(r => `<li><b>${r.who ? safe(r.who) + ', ' : ''}${RIGHT[r.right]}</b><span>${safe(/^\d{4}-/.test(r.day) ? korean(r.day) : r.day)}, ${safe(josa(r.a, '과/와'))} ${safe(r.b)}</span></li>`).join('')}</ul><button class="plain" id="wipe">기록 지우기</button>` : '';
   $('wipe')?.addEventListener('click', () => { keep.set('log', []); records(); });
 }
 
 const last = keep.get('last') || keep.get('pick') || {}, set = (el, v) => { if (v != null && [...el.options].some(o => o.value === v)) el.value = v; };
-set(gu, url.get('gu') ?? last.gu); set(water, (url.get('water') ?? last.water)?.split(':')[0]); gu.onchange = water.onchange = () => { fit(gu); fit(water); }; fit(gu); fit(water);
+who.value = last.who || ''; set(gu, url.get('gu') ?? last.gu); set(water, (url.get('water') ?? last.water)?.split(':')[0]); gu.onchange = water.onchange = () => { fit(gu); fit(water); }; fit(gu); fit(water);
 if (/^[0-3]$/.test(url.get('hits') ?? '')) $('blind').insertAdjacentHTML('afterbegin', `<p class="dare">앞사람은 ${safe(josa(names().A, '과/와'))} ${safe(josa(names().B, '을/를'))} 가려 봤습니다. ${RIGHT[+url.get('hits')]}. 이번에는 당신 차례입니다.</p>`);
 $('start').onclick = () => begin(false); $('solo').onclick = () => begin(true); records(); marks();

@@ -13,7 +13,8 @@
    "hard": 58.0,
    "date": "2025-08-27",
    "place": "국립어린이청소년도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangnam_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangnam_2025.pdf",
+   "dry": 129
   },
   {
    "id": "gangdong",
@@ -25,7 +26,8 @@
    "hard": 67.0,
    "date": "2025-08-28",
    "place": "강동구립해공도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangdong_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangdong_2025.pdf",
+   "dry": 143
   },
   {
    "id": "gangbuk",
@@ -38,7 +40,8 @@
    "date": "2024-08-27",
    "place": "강북웰빙스포츠센타",
    "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2024/gangbuk_2024.pdf",
-   "note": "2025년 강북구 자리에는 관악구 보고서가 올라가 있어 2024년 값을 씁니다."
+   "note": "2025년 강북구 자리에는 관악구 보고서가 올라가 있어 2024년 값을 씁니다.",
+   "dry": 128
   },
   {
    "id": "gangseo",
@@ -50,7 +53,8 @@
    "hard": 61.0,
    "date": "2025-08-28",
    "place": "서울특별시교육청강서도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangseo_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangseo_2025.pdf",
+   "dry": 136
   },
   {
    "id": "gwanak",
@@ -63,7 +67,8 @@
    "date": "2025-08-27",
    "place": "관악문화관도서관",
    "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gangbuk_2025.pdf",
-   "note": "서울시 사이트에 강북구 이름으로 올라가 있지만, 파일 안에는 관악구에서 뜬 물이라고 적혀 있습니다."
+   "note": "서울시 사이트에 강북구 이름으로 올라가 있지만, 파일 안에는 관악구에서 뜬 물이라고 적혀 있습니다.",
+   "dry": 123
   },
   {
    "id": "gwangjin",
@@ -75,7 +80,8 @@
    "hard": 65.0,
    "date": "2025-08-28",
    "place": "광진정보도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gwangjin_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/gwangjin_2025.pdf",
+   "dry": 133
   },
   {
    "id": "guro",
@@ -87,7 +93,8 @@
    "hard": 65.0,
    "date": "2025-08-28",
    "place": "구로미래도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/guro_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/guro_2025.pdf",
+   "dry": 122
   },
   {
    "id": "geumcheon",
@@ -99,7 +106,8 @@
    "hard": 60.0,
    "date": "2025-08-28",
    "place": "금천구립독산도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/geumcheon_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/geumcheon_2025.pdf",
+   "dry": 117
   },
   {
    "id": "nowon",
@@ -111,7 +119,8 @@
    "hard": 57.0,
    "date": "2025-08-26",
    "place": "노원중앙도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/nowon_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/nowon_2025.pdf",
+   "dry": 105
   },
   {
    "id": "dobong",
@@ -123,7 +132,8 @@
    "hard": 58.0,
    "date": "2025-08-26",
    "place": "서울특별시교육청도봉도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dobong_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dobong_2025.pdf",
+   "dry": 114
   },
   {
    "id": "dongdaemun",
@@ -135,7 +145,8 @@
    "hard": 66.0,
    "date": "2025-08-28",
    "place": "동대문구답십리도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dongdaemoon_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dongdaemoon_2025.pdf",
+   "dry": 124
   },
   {
    "id": "dongjak",
@@ -147,7 +158,8 @@
    "hard": 59.0,
    "date": "2025-08-27",
    "place": "서울특별시교육청동작도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dongjak_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/dongjak_2025.pdf",
+   "dry": 108
   },
   {
    "id": "mapo",
@@ -159,7 +171,8 @@
    "hard": 55.0,
    "date": "2025-08-26",
    "place": "마포중앙도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/mapo_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/mapo_2025.pdf",
+   "dry": 124
   },
   {
    "id": "seodaemun",
@@ -171,7 +184,8 @@
    "hard": 60.0,
    "date": "2025-08-26",
    "place": "서대문구립이진아기념도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/seodaemoon_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/seodaemoon_2025.pdf",
+   "dry": 132
   },
   {
    "id": "seocho",
@@ -183,7 +197,8 @@
    "hard": 59.0,
    "date": "2025-08-27",
    "place": "국립중앙도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/seocho_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/seocho_2025.pdf",
+   "dry": 130
   },
   {
    "id": "seongdong",
@@ -195,7 +210,8 @@
    "hard": 59.0,
    "date": "2025-08-28",
    "place": "성동구립도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/sungdong_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/sungdong_2025.pdf",
+   "dry": 137
   },
   {
    "id": "seongbuk",
@@ -207,7 +223,8 @@
    "hard": 57.0,
    "date": "2025-08-28",
    "place": "성북정보도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/sungbuk_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/sungbuk_2025.pdf",
+   "dry": 129
   },
   {
    "id": "songpa",
@@ -219,7 +236,8 @@
    "hard": 72.0,
    "date": "2025-08-27",
    "place": "서울특별시교육청송파도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/songpa_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/songpa_2025.pdf",
+   "dry": 152
   },
   {
    "id": "yangcheon",
@@ -231,7 +249,8 @@
    "hard": 62.0,
    "date": "2025-08-28",
    "place": "서울특별시교육청양천도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/yangcheon_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/yangcheon_2025.pdf",
+   "dry": 141
   },
   {
    "id": "yeongdeungpo",
@@ -243,7 +262,8 @@
    "hard": 56.0,
    "date": "2025-08-26",
    "place": "국회도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/youngdeungpo_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/youngdeungpo_2025.pdf",
+   "dry": 124
   },
   {
    "id": "yongsan",
@@ -255,7 +275,8 @@
    "hard": 58.0,
    "date": "2025-08-27",
    "place": "서울특별시교육청용산도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/yongsan_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/yongsan_2025.pdf",
+   "dry": 124
   },
   {
    "id": "eunpyeong",
@@ -267,7 +288,8 @@
    "hard": 61.0,
    "date": "2025-08-26",
    "place": "증산정보도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/eunpyeong_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/eunpyeong_2025.pdf",
+   "dry": 124
   },
   {
    "id": "jongno",
@@ -279,7 +301,8 @@
    "hard": 60.0,
    "date": "2025-08-27",
    "place": "서울특별시교육청종로도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/jongno_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/jongno_2025.pdf",
+   "dry": 132
   },
   {
    "id": "jung",
@@ -291,7 +314,8 @@
    "hard": 60.0,
    "date": "2025-08-27",
    "place": "서울도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/junggu_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/junggu_2025.pdf",
+   "dry": 134
   },
   {
    "id": "jungnang",
@@ -303,7 +327,8 @@
    "hard": 56.0,
    "date": "2025-08-26",
    "place": "중랑구립정보도서관",
-   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/jungnang_2025.pdf"
+   "source": "https://arisu.seoul.go.kr/static/templates/project/home/download/7340/2025/jungnang_2025.pdf",
+   "dry": 114
   }
  ],
  "tariff": {
