@@ -1,0 +1,99 @@
+import json
+import pathlib
+import re
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import build_site  # noqa: E402
+
+KEYS = ("ca", "mg", "k", "na")
+
+
+class Site(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.urls = build_site.build()
+        cls.pages = {p.relative_to(build_site.DIST).as_posix(): p.read_text(encoding="utf-8") for p in build_site.DIST.rglob("*.html")}
+        cls.tap, cls.bottles, cls.genrank = (build_site.load(n + ".json") for n in ("tap", "bottles", "genrank"))
+
+    def test_one_report_is_never_used_for_two_places(self):
+        seen = {}
+        for g in self.tap["gu"]:
+            values = tuple(g[k] for k in KEYS) + (g["hard"],)
+            self.assertNotIn(values, seen, f"{g['name']}, {seen.get(values)}")
+            seen[values] = g["name"]
+            self.assertTrue(g["source"].endswith(f"_{g['date'][:4]}.pdf"), g["name"])
+        self.assertEqual(len(seen), 25)
+
+    def test_tap_values_agree_with_measured_hardness(self):
+        # Hardness is measured apart from calcium and magnesium, so it catches a mistyped value.
+        for g in self.tap["gu"]:
+            self.assertAlmostEqual(2.497 * g["ca"] + 4.118 * g["mg"], g["hard"], delta=7, msg=g["name"])
+
+    def test_labels_run_from_least_to_most(self):
+        for b in self.bottles["bottles"]:
+            self.assertTrue(b["label"].startswith("https://"), b["name"])
+            for s in b["src"]:
+                for k in KEYS:
+                    self.assertLessEqual(s[k][0], s[k][1], (b["name"], k))
+
+    def test_headline_claims_hold(self):
+        low = min(build_site.total(g)[0] for g in self.tap["gu"])
+        under = {b["name"] for b in self.bottles["bottles"] if sum(max(s[k][1] for s in b["src"]) for k in KEYS) < low}
+        named = re.search(r"서울 어느 구 수돗물보다", self.pages["index.html"])
+        self.assertTrue(named)
+        for name in under:
+            self.assertIn(name, re.search(r'name="description" content="([^"]+)"', self.pages["index.html"])[1])
+        a, b = (sum(s[k][i] for k in KEYS) for s, i in zip(next(x for x in self.bottles["bottles"] if x["id"] == "seoksu")["src"], (1, 0)))
+        self.assertGreater(b, 1.7 * a)
+
+    def test_every_page_has_its_own_words_and_picture(self):
+        titles, words = set(), set()
+        for name, page in self.pages.items():
+            title, desc = re.search(r"<title>(.+?)</title>", page)[1], re.search(r'name="description" content="([^"]+)"', page)[1]
+            self.assertNotIn(title, titles)
+            self.assertNotIn(desc, words)
+            titles.add(title)
+            words.add(desc)
+            card = re.search(r'og:image" content="[^"]+/og/([^"]+)"', page)[1]
+            self.assertTrue((build_site.DIST / "og" / card).exists(), card)
+            self.assertEqual(page.count("<h1"), 1, name)
+        self.assertEqual(len(self.urls), len(self.pages) - 1)
+
+    def test_links_lead_somewhere(self):
+        for name, page in self.pages.items():
+            for link in re.findall(r'(?:href|src)="([^"#?]+)', re.sub(r"<script type=\"application.*?</script>", "", page, flags=re.S)):
+                if re.match(r"https?:|mailto:", link):
+                    continue
+                target = (build_site.DIST / name).parent / link
+                self.assertTrue((target / "index.html").exists() or target.is_file(), f"{name} -> {link}")
+
+    def test_genrank_facts_carry_a_link_and_a_week(self):
+        for q in self.genrank["questions"]:
+            page = self.pages[f"ask/{q['slug']}/index.html"]
+            self.assertIn(f"https://www.genrank.com/ko-kr/q/{q['slug']}", page)
+            self.assertIn(build_site.day(q["week"]), page)
+            self.assertLessEqual(max(q["called"].values()), q["asked"])
+
+    def test_no_key_and_no_unfinished_text(self):
+        for path in [*build_site.DIST.rglob("*"), *(ROOT / "data").glob("*"), *(ROOT / "scripts").glob("*.py")]:
+            if path.suffix in {".html", ".js", ".json", ".py", ".css"}:
+                text = path.read_text(encoding="utf-8")
+                self.assertNotRegex(text, r"gr_(?:live|test)?_?[A-Za-z0-9]{20,}|Bearer [A-Za-z0-9]{16,}", path.name)
+                if path.suffix == ".html":
+                    self.assertNotRegex(text, r"undefined|None|NaN|\{[a-z_]+\}|TODO", path.name)
+
+    def test_page_opens_without_any_answers(self):
+        real, build_site.load = build_site.load, lambda n: {**real(n), **({"questions": [], "waiting": ["물맛 좋은 생수"]} if n == "genrank.json" else {})}
+        try:
+            build_site.build()
+            self.assertIn("아직 받지 못했습니다", (build_site.DIST / "index.html").read_text(encoding="utf-8"))
+        finally:
+            build_site.load = real
+            build_site.build()
+
+
+if __name__ == "__main__":
+    unittest.main()

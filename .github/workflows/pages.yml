@@ -1,0 +1,61 @@
+name: 물 다시 붓기
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "10 21 * * *" # 06:10 in Korea. A week already saved costs one request.
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Without this repository secret the daily run only rebuilds from data/.
+      HAS_KEY: ${{ secrets.GENRANK_API_KEY != '' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m unittest discover -s tests && node --test tests/*.test.mjs
+      - if: github.event_name != 'push' && env.HAS_KEY == 'true'
+        uses: actions/cache@v4
+        with:
+          path: cache
+          key: genrank-${{ github.run_id }}
+          restore-keys: genrank-
+      - name: 새 주간 자료 받기
+        if: github.event_name != 'push' && env.HAS_KEY == 'true'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python scripts/refresh.py
+      - name: 받은 자료 남기기
+        if: github.event_name != 'push' && env.HAS_KEY == 'true'
+        run: |
+          git add data
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "data: 새 주간 측정 반영"
+          git push
+      - run: python scripts/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deployment
+        uses: actions/deploy-pages@v4
